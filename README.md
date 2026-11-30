@@ -10,7 +10,7 @@ Release **VV-7.0-trained-intent**. A voice-led traveller assistant for transport
 
 ## Run locally
 
-Double-click **Start-Vaani.cmd**, or run `node server.mjs` and open **http://localhost:4317/?v=7**. Requires Node.js 22+; no package installation is needed. The Windows launcher checks the release and avoids duplicate servers; `Start-Vaani.ps1 -NoOpen` starts without opening a browser. Microphone access requires HTTPS or localhost and browser permission. Plain HTTP on a phone's Wi-Fi address does not qualify. The hosted Site remains owner-private; no separate traveller account is required inside the app.
+Run `npm install`, then double-click **Start-Vaani.cmd** or run `node server.mjs` and open **http://localhost:4317/?v=7**. Requires Node.js 22+. Run `npm install` first to install the server dependency. The Windows launcher checks the release and avoids duplicate servers; `Start-Vaani.ps1 -NoOpen` starts without opening a browser. Microphone access requires HTTPS or localhost and browser permission. Plain HTTP on a phone's Wi-Fi address does not qualify. The hosted Site remains owner-private; no separate traveller account is required inside the app.
 
 ## Main flows
 
