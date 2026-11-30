@@ -1,0 +1,218 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isBootstrapAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'spandandey961@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrapAdmin() ||
+        (isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    // Entity Validation Blueprints
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'preferredLanguage', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'preferredLanguage', 'createdAt', 'updatedAt'])
+        && data.uid is string && isValidId(data.uid) && data.uid == request.auth.uid
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.preferredLanguage is string && data.preferredLanguage in ['en', 'hi', 'te']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSavedJourney(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'language', 'originId', 'destinationName', 'destinationLocal',
+          'selectedMode', 'fareAmount', 'fareStatus', 'boardingPoint', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'language', 'originId', 'destinationName', 'destinationLocal',
+          'selectedMode', 'fareAmount', 'fareStatus', 'boardingPoint', 'createdAt', 'updatedAt'
+        ])
+        && data.userId is string && isValidId(data.userId) && data.userId == userId && data.userId == request.auth.uid
+        && data.language is string && data.language in ['en', 'hi', 'te']
+        && data.originId is string && data.originId.size() >= 1 && data.originId.size() <= 80 && data.originId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.destinationName is string && data.destinationName.size() >= 1 && data.destinationName.size() <= 160
+        && data.destinationLocal is string && data.destinationLocal.size() >= 1 && data.destinationLocal.size() <= 160
+        && data.selectedMode is string && data.selectedMode in ['bus', 'auto', 'cab', 'train', 'store']
+        && data.fareAmount is number && data.fareAmount >= 0 && data.fareAmount <= 100000
+        && data.fareStatus is string && data.fareStatus in ['estimated', 'agreed']
+        && data.boardingPoint is string && data.boardingPoint.size() >= 1 && data.boardingPoint.size() <= 160
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStaffOverride(data, overrideId) {
+      return data.keys().hasAll([
+          'overrideId', 'category', 'targetId', 'visibility', 'summary', 'updatedByUid', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'overrideId', 'category', 'targetId', 'visibility', 'summary', 'updatedByUid', 'updatedAt'
+        ])
+        && data.overrideId is string && isValidId(data.overrideId) && data.overrideId == overrideId
+        && data.category is string && data.category in ['transport', 'train', 'product', 'facility']
+        && data.targetId is string && data.targetId.size() >= 1 && data.targetId.size() <= 80 && data.targetId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.visibility is string && data.visibility == 'public'
+        && data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 240
+        && data.updatedByUid is string && isValidId(data.updatedByUid) && data.updatedByUid == request.auth.uid
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminRecord(data, adminUid) {
+      return data.keys().hasAll(['uid', 'addedAt'])
+        && data.keys().hasOnly(['uid', 'addedAt'])
+        && data.uid is string && isValidId(data.uid) && data.uid == adminUid
+        && data.addedAt is timestamp;
+    }
+
+    function isValidPilotMetric(data) {
+      return data.keys().hasAll([
+          'ownerId', 'taskType', 'language', 'completed', 'durationMs',
+          'corrections', 'voiceFailures', 'staffHelpRequested', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'taskType', 'language', 'completed', 'durationMs',
+          'corrections', 'voiceFailures', 'staffHelpRequested', 'createdAt'
+        ])
+        && data.ownerId is string && isValidId(data.ownerId) && data.ownerId == request.auth.uid
+        && data.taskType is string && data.taskType in ['transport', 'train', 'conversation', 'supermarket', 'handoff']
+        && data.language is string && data.language in ['en', 'hi', 'te']
+        && data.completed is bool
+        && data.durationMs is number && data.durationMs >= 0 && data.durationMs <= 3600000
+        && data.corrections is number && data.corrections >= 0 && data.corrections <= 100
+        && data.voiceFailures is number && data.voiceFailures >= 0 && data.voiceFailures <= 100
+        && data.staffHelpRequested is bool
+        && data.createdAt is timestamp;
+    }
+
+    // Collection: /users/{userId}
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if false;
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && (isOwner(userId) || isAdmin())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'preferredLanguage', 'updatedAt']);
+      allow delete: if isVerifiedUser() && isValidId(userId) && (isOwner(userId) || isAdmin());
+
+      // Subcollection: /users/{userId}/saved_journeys/{journeyId}
+      match /saved_journeys/{journeyId} {
+        allow get: if isSignedIn()
+          && isValidId(userId)
+          && isValidId(journeyId)
+          && (isOwner(userId) || isAdmin());
+        allow list: if isSignedIn()
+          && (resource.data.userId == request.auth.uid || isBootstrapAdmin());
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(journeyId)
+          && isOwner(userId)
+          && isValidSavedJourney(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(journeyId)
+          && isValidSavedJourney(incoming(), userId)
+          && (isOwner(userId) || isAdmin())
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && (
+            (isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly(['fareAmount', 'fareStatus', 'language', 'updatedAt'])) ||
+            isAdmin()
+          );
+        allow delete: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(journeyId)
+          && (isOwner(userId) || isAdmin());
+      }
+    }
+
+    // Collection: /staff_overrides/{overrideId}
+    match /staff_overrides/{overrideId} {
+      allow get: if isValidId(overrideId) && existing().visibility == 'public';
+      allow list: if resource.data.visibility == 'public';
+      allow create: if isVerifiedUser()
+        && isValidId(overrideId)
+        && isValidStaffOverride(incoming(), overrideId)
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(overrideId)
+        && isValidStaffOverride(incoming(), overrideId)
+        && isAdmin()
+        && incoming().overrideId == existing().overrideId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['category', 'targetId', 'visibility', 'summary', 'updatedByUid', 'updatedAt']);
+      allow delete: if isVerifiedUser() && isValidId(overrideId) && isAdmin();
+    }
+
+    // Collection: /admins/{adminUid}
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && isValidId(adminUid) && (request.auth.uid == adminUid || isBootstrapAdmin());
+      allow list: if false;
+      allow create: if isBootstrapAdmin()
+        && isValidId(adminUid)
+        && isValidAdminRecord(incoming(), adminUid)
+        && incoming().addedAt == request.time;
+      allow update: if false;
+      allow delete: if isBootstrapAdmin() && isValidId(adminUid);
+    }
+
+    // Collection: /pilot_metrics/{metricId}
+    match /pilot_metrics/{metricId} {
+      allow get: if isSignedIn() && isValidId(metricId) && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isBootstrapAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(metricId)
+        && isValidPilotMetric(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isVerifiedUser() && isValidId(metricId) && isAdmin();
+    }
+  }
+}

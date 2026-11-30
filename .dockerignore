@@ -1,0 +1,10 @@
+.git
+.data
+.wrangler
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+!.env.example
+node_modules
+*.zip

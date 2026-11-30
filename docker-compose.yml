@@ -1,0 +1,16 @@
+services:
+  vaani:
+    build: .
+    ports:
+      - "4317:4317"
+    environment:
+      PORT: "4317"
+      STAFF_PIN: "${STAFF_PIN:-2611}"
+      GOOGLE_MAPS_API_KEY: "${GOOGLE_MAPS_API_KEY:-}"
+      TRAVEL_FEED_URL: "${TRAVEL_FEED_URL:-}"
+      TRAVEL_FEED_KEY: "${TRAVEL_FEED_KEY:-}"
+    volumes:
+      - vaani-data:/app/.data
+    init: true
+volumes:
+  vaani-data:

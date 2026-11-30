@@ -1,0 +1,26 @@
+{
+  "model": "Xenova/whisper-base q8",
+  "weightsFineTuned": false,
+  "source": "Google FLEURS validation rows 1–3 for en_us, hi_in and te_in",
+  "dataset": "https://huggingface.co/datasets/google/fleurs",
+  "datasetLicense": "CC-BY-4.0",
+  "examples": 9,
+  "languageCorrect": 8,
+  "results": [
+    {"id":"en_us:validation:1","expected":"en","detected":"en","processingMs":6357,"interpretationCharacters":248},
+    {"id":"en_us:validation:2","expected":"en","detected":"en","processingMs":5032,"interpretationCharacters":107},
+    {"id":"en_us:validation:3","expected":"en","detected":"en","processingMs":4536,"interpretationCharacters":46},
+    {"id":"hi_in:validation:1","expected":"hi","detected":"hi","processingMs":5088,"interpretationCharacters":129},
+    {"id":"hi_in:validation:2","expected":"hi","detected":"hi","processingMs":5204,"interpretationCharacters":164},
+    {"id":"hi_in:validation:3","expected":"hi","detected":"hi","processingMs":4832,"interpretationCharacters":61},
+    {"id":"te_in:validation:1","expected":"te","detected":"tl","processingMs":5089,"interpretationCharacters":47},
+    {"id":"te_in:validation:2","expected":"te","detected":"te","processingMs":5044,"interpretationCharacters":96},
+    {"id":"te_in:validation:3","expected":"te","detected":"te","processingMs":5743,"interpretationCharacters":50}
+  ],
+  "limitations": [
+    "This measures language identification on nine recordings, not word accuracy or task accuracy.",
+    "It does not demonstrate support for all speakers, accents, noise conditions or languages.",
+    "A later synthetic-command diagnostic could not start because an upstream model download failed; no success is claimed for it.",
+    "The recordings were used for evaluation only, not acoustic fine-tuning."
+  ]
+}

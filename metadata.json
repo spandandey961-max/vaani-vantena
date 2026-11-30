@@ -1,0 +1,6 @@
+{
+  "name": "Vaani Vantena",
+  "description": "Multilingual public kiosk and personal mobile assistant helping travellers in Hindi, Telugu, and English navigate transit hubs, converse across language barriers, and find supermarket essentials.",
+  "requestFramePermissions": ["microphone", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

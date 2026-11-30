@@ -1,0 +1,15 @@
+{
+  "name": "vaani-vantena",
+  "version": "7.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test.mjs",
+    "build": "node build.mjs",
+    "train:intents": "node training/train-intents.mjs",
+    "evaluate:speech": "node training/evaluate-speech.mjs"
+  },
+  "dependencies": {
+    "@google/genai": "^3.6.1"
+  }
+}

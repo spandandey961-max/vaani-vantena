@@ -1,0 +1,9 @@
+.data/
+.env
+.env.*
+!.env.example
+.wrangler/
+.dev.vars
+.dev.vars.*
+vendor/qr.tgz
+trace-helper.mjs

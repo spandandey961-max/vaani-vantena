@@ -1,0 +1,39 @@
+{
+  "model": "feature-hashed-multinomial-logistic-regression",
+  "scope": "text task understanding; not speech recognition",
+  "source": "Original synthetic text templates and authored phrases; no audio training",
+  "trainingExamples": 4371,
+  "trainingByLanguage": {
+    "en": 2013,
+    "hi": 1175,
+    "te": 1183
+  },
+  "classes": 42,
+  "vocabulary": 3015,
+  "corpusSha256": "8ec59e4f0a002885628287f0fe0877e2d65d4189a62e9ca146aab49c50a8988b",
+  "heldoutExamples": 60,
+  "heldoutCorrect": 60,
+  "accepted": 55,
+  "acceptedCorrect": 55,
+  "elapsedMs": 4602,
+  "byLanguage": {
+    "en": {
+      "total": 20,
+      "correct": 20
+    },
+    "hi": {
+      "total": 20,
+      "correct": 20
+    },
+    "te": {
+      "total": 20,
+      "correct": 20
+    }
+  },
+  "failures": [],
+  "limitations": [
+    "Held-out templates share product and city vocabulary with training.",
+    "Synthetic text performance does not establish accent, noise or speech recognition accuracy.",
+    "Unknown requests must still use explicit supported-task guards."
+  ]
+}

@@ -1,0 +1,234 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Personal mobile traveller profile for optional Google sign-in.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "preferredLanguage": {
+          "type": "string",
+          "enum": ["en", "hi", "te"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "preferredLanguage", "createdAt", "updatedAt"]
+    },
+    "SavedJourney": {
+      "title": "SavedJourney",
+      "description": "Saved personal transport or store guidance record without raw audio or transcripts.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "language": {
+          "type": "string",
+          "enum": ["en", "hi", "te"]
+        },
+        "originId": {
+          "type": "string",
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "destinationName": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "destinationLocal": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "selectedMode": {
+          "type": "string",
+          "enum": ["bus", "auto", "cab", "train", "store"]
+        },
+        "fareAmount": {
+          "type": "number"
+        },
+        "fareStatus": {
+          "type": "string",
+          "enum": ["estimated", "agreed"]
+        },
+        "boardingPoint": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "language",
+        "originId",
+        "destinationName",
+        "destinationLocal",
+        "selectedMode",
+        "fareAmount",
+        "fareStatus",
+        "boardingPoint",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StaffOverride": {
+      "title": "StaffOverride",
+      "description": "Live operational update published by authorized staff for transport, train platforms, store stock, or terminal facilities.",
+      "type": "object",
+      "properties": {
+        "overrideId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["transport", "train", "product", "facility"]
+        },
+        "targetId": {
+          "type": "string",
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public"]
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "updatedByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "overrideId",
+        "category",
+        "targetId",
+        "visibility",
+        "summary",
+        "updatedByUid",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorized staff admin role record.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "addedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "addedAt"]
+    },
+    "PilotMetric": {
+      "title": "PilotMetric",
+      "description": "Anonymous pilot telemetry record logging task completion, duration, corrections, and staff help requests without PII or raw audio.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "taskType": {
+          "type": "string",
+          "enum": ["transport", "train", "conversation", "supermarket", "handoff"]
+        },
+        "language": {
+          "type": "string",
+          "enum": ["en", "hi", "te"]
+        },
+        "completed": {
+          "type": "boolean"
+        },
+        "durationMs": {
+          "type": "number"
+        },
+        "corrections": {
+          "type": "number"
+        },
+        "voiceFailures": {
+          "type": "number"
+        },
+        "staffHelpRequested": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "taskType",
+        "language",
+        "completed",
+        "durationMs",
+        "corrections",
+        "voiceFailures",
+        "staffHelpRequested",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-isolated personal mobile traveller profile."
+    },
+    "/users/{userId}/saved_journeys/{journeyId}": {
+      "schema": { "$ref": "#/entities/SavedJourney" },
+      "description": "Owner-isolated saved journeys synchronized across personal devices."
+    },
+    "/staff_overrides/{overrideId}": {
+      "schema": { "$ref": "#/entities/StaffOverride" },
+      "description": "Publicly readable, admin-writable operational updates for transit, trains, and store inventory."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Authorized staff administrator UIDs."
+    },
+    "/pilot_metrics/{metricId}": {
+      "schema": { "$ref": "#/entities/PilotMetric" },
+      "description": "Anonymous pilot evaluation metrics (zero PII, zero raw audio)."
+    }
+  }
+}
