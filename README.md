@@ -2,7 +2,7 @@
 
 ## Judge / fresh-clone startup
 
-Run `docker compose up --build`, then open **http://localhost:4317**. No API keys or `.env` file are required to display the app. Internet is required for initial speech-model downloads. Optional configuration is listed in `.env.example`.
+Run `docker compose up --build`, then open **https://vaani-vantena.vercel.app/**. No API keys or `.env` file are required to display the app. Internet is required for initial speech-model downloads. Optional configuration is listed in `.env.example`.
 
 Read [SUBMISSION.md](SUBMISSION.md) for upload and verification steps, [ARCHITECTURE.md](ARCHITECTURE.md) for system design, and [MECHANISM.md](MECHANISM.md) for the complete voice-to-answer flow. The `submission/` folder contains the pitch-deck PDF and a real-demo recording script. Docker was unavailable in the preparation workspace; container execution must still be verified on a Docker-equipped machine.
 
