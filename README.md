@@ -4,6 +4,8 @@
 
 Run `docker compose up --build`, then open **hhttps://vaanivantena.ai.studio/**. No API keys or `.env` file are required to display the app. Internet is required for initial speech-model downloads. Optional configuration is listed in `.env.example`.
 
+full youtube demo video **https://youtu.be/eZDDsxJ5Ixg**
+
 Read [SUBMISSION.md](SUBMISSION.md) for upload and verification steps, [ARCHITECTURE.md](ARCHITECTURE.md) for system design, and [MECHANISM.md](MECHANISM.md) for the complete voice-to-answer flow. The `submission/` folder contains the pitch-deck PDF and a real-demo recording script. Docker was unavailable in the preparation workspace; container execution must still be verified on a Docker-equipped machine.
 
 Release **VV-7.0-trained-intent**. A voice-led traveller assistant for transport, supermarket products and communication across languages. The orange, cream and ink design takes inspiration from Two26 Studio. The original emblem combines a speech bubble, bridge and audio bars.
