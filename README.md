@@ -2,7 +2,7 @@
 
 ## Judge / fresh-clone startup
 
-Run `docker compose up --build`, then open **https://vaani-vantena.vercel.app/**. No API keys or `.env` file are required to display the app. Internet is required for initial speech-model downloads. Optional configuration is listed in `.env.example`.
+Run `docker compose up --build`, then open **hhttps://vaanivantena.ai.studio/**. No API keys or `.env` file are required to display the app. Internet is required for initial speech-model downloads. Optional configuration is listed in `.env.example`.
 
 Read [SUBMISSION.md](SUBMISSION.md) for upload and verification steps, [ARCHITECTURE.md](ARCHITECTURE.md) for system design, and [MECHANISM.md](MECHANISM.md) for the complete voice-to-answer flow. The `submission/` folder contains the pitch-deck PDF and a real-demo recording script. Docker was unavailable in the preparation workspace; container execution must still be verified on a Docker-equipped machine.
 
@@ -10,7 +10,7 @@ Release **VV-7.0-trained-intent**. A voice-led traveller assistant for transport
 
 ## Run locally
 
-Run `npm install`, then double-click **Start-Vaani.cmd** or run `node server.mjs` and open **http://localhost:4317/?v=7**. Requires Node.js 22+. Run `npm install` first to install the server dependency. The Windows launcher checks the release and avoids duplicate servers; `Start-Vaani.ps1 -NoOpen` starts without opening a browser. Microphone access requires HTTPS or localhost and browser permission. Plain HTTP on a phone's Wi-Fi address does not qualify. The hosted Site remains owner-private; no separate traveller account is required inside the app.
+Run `npm install`, then double-click **Start-Vaani.cmd** or run `node server.mjs` and open **https://vaanivantena.ai.studio/**. Requires Node.js 22+. Run `npm install` first to install the server dependency. The Windows launcher checks the release and avoids duplicate servers; `Start-Vaani.ps1 -NoOpen` starts without opening a browser. Microphone access requires HTTPS or localhost and browser permission. Plain HTTP on a phone's Wi-Fi address does not qualify. The hosted Site remains owner-private; no separate traveller account is required inside the app.
 
 ## Main flows
 
